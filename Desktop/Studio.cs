@@ -54,6 +54,10 @@ namespace Sora {
     Studio(bool smoke){
         preview=smoke;
         using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Main.xaml"))w=(Window)XamlReader.Load(stream);
+        using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("sora.png")){
+            var logo=BitmapFrame.Create(stream,BitmapCreateOptions.None,BitmapCacheOption.OnLoad);
+            logo.Freeze();w.Icon=logo;C<Image>("BrandIcon").Source=logo;
+        }
         C<Border>("Player").Child=player;
         C<Border>("ResourcesHost").Child=metrics;
         w.Height=Math.Min(w.Height,SystemParameters.WorkArea.Height);

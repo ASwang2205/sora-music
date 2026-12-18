@@ -28,7 +28,7 @@
 </Window.Resources>
 <Grid Background="#11131D"><Grid.RowDefinitions><RowDefinition Height="76"/><RowDefinition/><RowDefinition Height="38"/><RowDefinition Height="88"/></Grid.RowDefinitions>
  <DockPanel Margin="22,0">
-  <Border Background="#ABA3FF" Width="38" Height="38" CornerRadius="11"><Path Stroke="#19182F" StrokeThickness="3" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center" Data="M 0,9 L 0,15 M 6,4 L 6,20 M 12,0 L 12,24 M 18,7 L 18,17"/></Border>
+  <Image Name="BrandIcon" Width="42" Height="42" RenderOptions.BitmapScalingMode="HighQuality"/>
   <StackPanel VerticalAlignment="Center" Margin="12,0,24,0"><TextBlock Text="空の音" FontSize="19" FontWeight="Bold"/><TextBlock Text="SORA  MUSIC" FontFamily="Segoe UI Semibold" FontSize="10" Foreground="#B5B4CC"/></StackPanel>
   <Button DockPanel.Dock="Right" Name="Mcp" Content="MCP 接入" VerticalAlignment="Center" Padding="14,9" Background="#373453" Foreground="#DCD7FF"/>
   <Button DockPanel.Dock="Right" Name="Folder" Content="导出目录" VerticalAlignment="Center" Padding="14,9" Margin="0,0,8,0"/>
