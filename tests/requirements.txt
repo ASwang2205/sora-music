@@ -1,0 +1,2 @@
+# Official Python MCP SDK used by tests/mcp_client.py (stdio client).
+mcp>=1.9,<2
