@@ -58,7 +58,7 @@ namespace Sora
     {
         private const string LatestProtocolVersion = "2025-11-25";
         private const string ServerName = "sora-music";
-        private const string ServerVersion = "1.0.0";
+        private const string ServerVersion = "1.1.0";
 
         private static readonly string[] SupportedProtocolVersions = new string[]
         {
@@ -118,7 +118,7 @@ namespace Sora
             List<ToolDefinition> tools = new List<ToolDefinition>();
 
             AddTool(tools, "sora_status", "status", "查看状态",
-                "查看 ACE 服务状态、已加载模型数、组件与进程、生成中和排队任务数。",
+                "查看 ACE 状态、模型和任务数，以及 hardware 中的整卡 GPU 占用、专用显存和系统内存（字节）。",
                 new ArgSpec[0], true, false, true);
 
             AddTool(tools, "sora_start", "start", "启动 ACE 服务",

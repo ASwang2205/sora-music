@@ -23,11 +23,17 @@ namespace Sora {
             args = args ?? new Map();
             if(operation=="status" || operation=="start" || operation=="stop") {
                 if(args.Count!=0) throw new ArgumentException("该操作不接受参数");
-                if(operation=="status") return ModelMonitor.Fill(State());
+                if(operation=="status") return Status(true);
                 return Locked(delegate {return operation=="start" ? Start() : Stop();});
             }
             if(operation=="generate") return Locked(delegate {return ace.Invoke(operation,args);});
             return ace.Invoke(operation,args);
+        }
+        // Desktop samples hardware independently of the slower ACE API.
+        public Map Status(bool withHardware) {
+            var result=ModelMonitor.Fill(State());
+            if(withHardware)result["hardware"]=Hardware.Sample();
+            return result;
         }
         static Map Locked(Func<Map> action) {
             using(var gate=new Mutex(false,@"Local\SoraMusic.Ace.23765")) {

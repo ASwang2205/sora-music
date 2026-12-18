@@ -224,7 +224,15 @@ async def require_status(session: ClientSession) -> dict[str, Any] | None:
     status = await call_json(session, "sora_status", {})
     check(isinstance(status.get("state"), str) and status["state"], f"sora_status: state={status.get('state')!r}")
     check(isinstance(status.get("busy"), bool), f"sora_status: busy={status.get('busy')!r}")
-    print(f"      status={json.dumps(status, ensure_ascii=False)[:300]}", flush=True)
+    hw = status.get("hardware")
+    check(isinstance(hw, dict), "sora_status: missing hardware snapshot")
+    for key in ("gpu_name", "gpu_percent", "engine", "vram_used_bytes", "vram_total_bytes", "ram_used_bytes", "ram_total_bytes"):
+        check(key in hw, f"hardware: missing {key}")
+    check(hw["gpu_percent"] is None or 0 <= hw["gpu_percent"] <= 100, "invalid GPU utilization")
+    for kind in ("ram", "vram"):
+        used, total = hw[kind+"_used_bytes"], hw[kind+"_total_bytes"]
+        check(used is None or 0 <= used <= total, f"invalid {kind} reading")
+    print(f"      hardware={json.dumps(hw, ensure_ascii=False)}", flush=True)
     return status
 
 

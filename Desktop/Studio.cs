@@ -17,7 +17,8 @@ using Map=System.Collections.Generic.Dictionary<string,object>;
 
 namespace Sora {
  internal sealed class Studio {
-    readonly IMusicOperations api=new Music();
+    readonly Music api=new Music();
+    readonly Telemetry metrics=new Telemetry();
     readonly AudioStrip player=new AudioStrip();
     readonly DispatcherTimer timer=new DispatcherTimer{Interval=TimeSpan.FromSeconds(3)};
     readonly string draft=Path.Combine(Music.Home,"Data","draft.json");
@@ -54,27 +55,65 @@ namespace Sora {
         preview=smoke;
         using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("Main.xaml"))w=(Window)XamlReader.Load(stream);
         C<Border>("Player").Child=player;
+        C<Border>("ResourcesHost").Child=metrics;
+        w.Height=Math.Min(w.Height,SystemParameters.WorkArea.Height);
+        w.Width=Math.Min(w.Width,SystemParameters.WorkArea.Width);
+        T("Lyrics").TextChanged+=delegate{UpdateWords();};
+        T("Caption").TextChanged+=delegate{HighlightPreset();};
+        foreach(string section in new[]{"Verse","Chorus","Bridge"})Bind(section,()=>InsertSection(section));
         C<CheckBox>("Instrumental").Click+=delegate{EnableLyrics();};
         Bind("Vocal",()=>Preset(Vocal,false));Bind("Rock",()=>Preset(Rock,false));Bind("Piano",()=>Preset(Piano,true));
-        Bind("Reset",()=>Apply(new Map{{"duration",30}}));
+        Bind("Reset",()=>{if(String.IsNullOrEmpty(T("Lyrics").Text)&&String.IsNullOrEmpty(T("Caption").Text)||MessageBox.Show(w,"新建草稿会清空当前曲风和歌词，继续吗？","新建草稿",MessageBoxButton.OKCancel)==MessageBoxResult.OK)Apply(new Map{{"duration",30}});});
         Bind("Generate",Generate);Bind("Cancel",Cancel);Bind("Refresh",Refresh);
         Bind("Power",()=>Power(false));Bind("Listen",()=>Export("wav",true));Bind("Reuse",Reuse);
-        foreach(var f in new[]{"Wav","Flac","Mp3","Abc"}) Bind(f,()=>Export(f.ToLowerInvariant(),false));
+        Bind("ExportMenu",OpenExportMenu);
         Bind("Mcp",McpDialog);Bind("Folder",()=>{Directory.CreateDirectory(Music.Exports);Process.Start("explorer.exe","\""+Music.Exports+"\"");});
         List.SelectionChanged+=delegate{Controls();};List.MouseDoubleClick+=delegate{if(B("Listen").IsEnabled)Export("wav",true);};
         w.PreviewKeyDown+=(o,e)=>{if(e.Key==Key.Enter&&Keyboard.Modifiers==ModifierKeys.Control){e.Handled=true;if(B("Generate").IsEnabled)Generate();}};
         w.Closed+=delegate{exiting=true;timer.Stop();player.Dispose();if(!preview)SaveDraft();};
         timer.Tick+=async delegate{await Poll(false);};
         w.Loaded+=async delegate{
-            Controls();Preset(Vocal,false);
+            var sample=metrics.Update();Controls();Preset(Vocal,false);
             try {if(File.Exists(draft))Apply(new JavaScriptSerializer().Deserialize<Map>(File.ReadAllText(draft)));}catch(Exception ex){Msg(ex.Message,true);}
             await Poll(true);
-            if(preview){await Snapshot();return;}
+            if(preview){await sample;await Snapshot();return;}
+            metrics.Start();
             if(service=="offline")Power(true);
             timer.Start();
         };
     }
-    void EnableLyrics(){T("Lyrics").IsEnabled=!Check("Instrumental");T("Lyrics").Opacity=Check("Instrumental")?0.35:1;}
+    void UpdateWords(){
+        bool instrumental=Check("Instrumental");int length=T("Lyrics").Text.Length;
+        L("LyricHint").Visibility=length==0?Visibility.Visible:Visibility.Collapsed;
+        L("LyricCount").Text=instrumental?"纯音乐模式 · 已保留歌词，不参与生成":length+" 字";
+        C<StackPanel>("Tags").Visibility=instrumental?Visibility.Collapsed:Visibility.Visible;
+        ((RowDefinition)w.FindName("LyricsHeight")).Height=new GridLength(instrumental?0:1.5,GridUnitType.Star);
+    }
+    void InsertSection(string tag){
+        var box=T("Lyrics");int pos=box.SelectionStart;
+        var prefix=pos>0&&box.Text[pos-1]!='\n'?"\r\n":"";
+        var section=prefix+"["+tag+"]\r\n";
+        box.Select(pos,0);box.SelectedText=section;box.CaretIndex=pos+section.Length;box.Focus();
+    }
+    void HighlightPreset(){
+        var selected=T("Caption").Text;
+        foreach(var name in new[]{"Vocal","Rock","Piano"}){
+            bool active=selected==(name=="Rock"?Rock:name=="Vocal"?Vocal:Piano);
+            B(name).Background=Ink(active?"#413B68":"#292D40");B(name).Foreground=Ink(active?"#DED6FF":"#BAC4DA");
+        }
+    }
+    void EnableLyrics(){T("Lyrics").IsEnabled=!Check("Instrumental");UpdateWords();}
+    void OpenExportMenu(){
+        var menu=new ContextMenu{PlacementTarget=B("ExportMenu"),Placement=System.Windows.Controls.Primitives.PlacementMode.Top,Background=Ink("#222637"),BorderBrush=Ink("#414961"),Padding=new Thickness(4)};
+        var id=S(Song,"id");
+        foreach(string f in new[]{"wav","flac","mp3","abc"}){
+            string label=f=="wav"?"WAV   ·   波形音频":f=="flac"?"FLAC  ·   无损压缩":f=="mp3"?"MP3   ·   便携音频":"ABC   ·   文本乐谱";
+            var item=new MenuItem{Header=label,Foreground=Ink("#F0F2FD"),FontSize=14,Padding=new Thickness(12,8,12,8),IsEnabled=f=="abc"||N(Song,"seconds")>0};
+            item.Template=(ControlTemplate)w.Resources["FormatItem"];
+            item.Click+=delegate{if(S(Song,"id")==id)Export(f,false);else Msg("作品选择已改变，请重新选择导出格式。",true);};menu.Items.Add(item);
+        }
+        menu.IsOpen=true;
+    }
     void Preset(string caption,bool instr){T("Caption").Text=caption;C<CheckBox>("Instrumental").IsChecked=instr;EnableLyrics();}
     void Apply(Map m){Preset(S(m,"caption"),Yes(m,"instrumental"));T("Lyrics").Text=S(m,"lyrics");T("Seed").Text=S(m,"seed");T("Duration").Text=N(m,"duration")>=5?Math.Round(N(m,"duration")).ToString():"30";C<CheckBox>("Score").IsChecked=Yes(m,"abc");}
     Map Draft(){return new Map{{"caption",T("Caption").Text},{"lyrics",T("Lyrics").Text},{"seed",T("Seed").Text},{"duration",T("Duration").Text},{"instrumental",Check("Instrumental")},{"abc",Check("Score")}};}
@@ -85,7 +124,12 @@ namespace Sora {
         B("Generate").IsEnabled=ready&&!working&&job==null;
         B("Cancel").IsEnabled=online&&!working&&job!=null;
         B("Reuse").IsEnabled=online&&Song!=null;
-        foreach(string name in new[]{"Listen","Wav","Flac","Mp3","Abc"})B(name).IsEnabled=online&&!exporting&&Song!=null&&(S(Song,"status")=="complete"||N(Song,"seconds")>0);
+        B("Cancel").Visibility=job==null?Visibility.Collapsed:Visibility.Visible;
+        B("Generate").Content=job==null?"开始生成    ·    Ctrl + Enter":"正在生成…";
+        B("Listen").IsEnabled=online&&!exporting&&Song!=null&&N(Song,"seconds")>0;
+        B("ExportMenu").IsEnabled=online&&!exporting&&Song!=null&&(S(Song,"status")=="complete"||N(Song,"seconds")>0);
+        B("ExportMenu").Content=exporting?"处理中…":"导出  ▾";
+        C<ProgressBar>("Progress").Visibility=job==null?Visibility.Hidden:Visibility.Visible;
     }
     async void Power(bool auto){
         bool stop=service!="offline"&&service!="cold";
@@ -118,7 +162,7 @@ namespace Sora {
         if(updating||exiting)return;updating=true;
         bool received=false;
         try {
-            bool previous=online;var result=await Send("status");ShowState(result);received=true;Controls();
+            bool previous=online;var result=await Task.Run(()=>api.Status(false));ShowState(result);received=true;Controls();
             if(first||previous!=online)Msg(online?"选择作品试听、复用参数或导出。生成期间可继续编辑草稿。":"等待本机后端…");
             bool force=false;
             if(online&&job!=null){
@@ -148,6 +192,8 @@ namespace Sora {
             stack.Children.Add(new TextBlock{Text=time.ToString(@"mm\:ss")+"    ·    "+StateName(S(m,"status"))+"    ·    "+S(m,"id").Substring(0,8),Foreground=Ink("#A5AEC8"),FontSize=12,Margin=new Thickness(0,4,0,0)});
             item.Content=stack;List.Items.Add(item);if(!selectNewest&&S(m,"id")==id)List.SelectedItem=item;
         }
+        L("LibraryTitle").Text="作品库   "+List.Items.Count+(Yes(data,"more")?"+":"");
+        L("Empty").Visibility=List.Items.Count==0?Visibility.Visible:Visibility.Collapsed;
         if(List.SelectedIndex<0&&List.Items.Count>0)List.SelectedIndex=0;Controls();
     }
     async void Generate(){
@@ -186,10 +232,12 @@ namespace Sora {
     }
     async Task Snapshot(){
         try{
+            bool compact=Array.IndexOf(Environment.GetCommandLineArgs(),"--compact")>=0;
+            if(compact){w.Width=w.MinWidth;w.Height=w.MinHeight;}
             await Task.Delay(350);w.UpdateLayout();
             var root=(FrameworkElement)w.Content;
             var bmp=new RenderTargetBitmap((int)root.ActualWidth,(int)root.ActualHeight,96,96,PixelFormats.Pbgra32);bmp.Render(root);
-            var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));using(var f=File.Create(Path.Combine(Music.Home,"preview.png")))png.Save(f);
+            var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(bmp));using(var f=File.Create(Path.Combine(Music.Home,compact?"preview-small.png":"preview.png")))png.Save(f);
             if(!online||L("Loaded").Text=="—"||!ready||List.Items.Count==0)Application.Current.Shutdown(2);else w.Close();
         }catch(Exception e){File.WriteAllText(Path.Combine(Music.Home,"preview-error.log"),e.ToString());Application.Current.Shutdown(1);}
     }

@@ -31,6 +31,10 @@ SoraMusic.Mcp.exe
 }
 ```
 
+## 1.1.0 实时资源
+
+`sora_status` 返回 `hardware`：`gpu_name`、`gpu_percent`（0–100）、`engine`、`vram_used_bytes`、`vram_total_bytes`、`ram_used_bytes`、`ram_total_bytes`。GPU 为整张卡最忙引擎，内存为整机物理内存，均非 ACE 独占。采不到的字段返回 null，可能附带 error。首次取速率需预热，建议每 1–3 秒查询一次。没有增加新的工具或修改参数。
+
 ## 协议
 
 ### 版本协商
