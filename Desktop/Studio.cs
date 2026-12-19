@@ -70,6 +70,12 @@ namespace Sora {
         C<CheckBox>("Instrumental").Click+=delegate{EnableLyrics();};
         Bind("Vocal",()=>Preset(Vocal,false));Bind("Rock",()=>Preset(Rock,false));Bind("Piano",()=>Preset(Piano,true));
         SetupShell();
+        var aceCredit=(System.Windows.Documents.Hyperlink)w.FindName("AceCredit");
+        aceCredit.RequestNavigate+=(sender,e)=>{
+            e.Handled=true;
+            try{Process.Start(new ProcessStartInfo(e.Uri.AbsoluteUri){UseShellExecute=true});}
+            catch(Exception ex){Msg(ex.Message,true);}
+        };
         Bind("Reset",ResetDraft);
         Bind("LoadModel",()=>Power(false));Bind("QuickLoad",()=>Power(false));
         Bind("Release",()=>Ask("释放模型与显存？","空闲的 ACE 服务将关闭，其他客户端也会断开。草稿和作品会保留。","释放模型",()=>Power(true)));

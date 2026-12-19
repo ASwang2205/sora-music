@@ -13,6 +13,16 @@ namespace Sora
         {
             try
             {
+                if (args.Length == 1 && (args[0] == "--help" || args[0] == "-h" || args[0] == "--version"))
+                {
+                    Console.WriteLine("SoraMusic.Mcp " + McpServer.ServerVersion + " | ACE Music: https://acemusic.ai");
+                    if (args[0] != "--version")
+                    {
+                        Console.WriteLine("Usage: SoraMusic.Mcp.exe [--help | --version]");
+                        Console.WriteLine("Run without arguments to serve MCP over standard input and output.");
+                    }
+                    return 0;
+                }
                 return Run();
             }
             catch (Exception ex)
@@ -58,7 +68,7 @@ namespace Sora
     {
         private const string LatestProtocolVersion = "2025-11-25";
         private const string ServerName = "sora-music";
-        private const string ServerVersion = "1.1.0";
+        internal const string ServerVersion = "1.1.0";
 
         private static readonly string[] SupportedProtocolVersions = new string[]
         {

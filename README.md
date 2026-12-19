@@ -2,6 +2,8 @@
 
 ACE Music V1 Flash 本地 Windows 原生工作台与 stdio MCP 服务。使用 Windows 自带 .NET Framework 4.8、C# 5 和 WPF，不需要浏览器。只连接本机 ACE 服务。客户端和 MCP 共享同一套业务逻辑。
 
+音乐生成由 [ACE Music](https://acemusic.ai) 提供。[下载 Windows x64 ZIP](https://github.com/ASwang2205/sora-music/releases/latest) · [安装与模型排障](docs/install.md)
+
 ## 使用
 
 运行安装目录中的 `SoraMusic.exe`。默认访问 `127.0.0.1:23765`，复用已有 ACE 服务；启动时只查询状态，不自动启动或唤醒模型。离线时可编辑草稿，在左侧「模型与资源」中点击「加载模型」启动 Flash / cpp / 4-bit 模型。开发版可设置 `SORA_ACE_ROOT` 指向已有 ACE 目录，安装版默认使用程序的上级目录。需要现有部署中的 env.cmd、模型、独立 Python 和可执行文件。启动日志在 ACE 根目录的 tmp/sora-backend.log。
@@ -54,3 +56,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\sdk.ps1
 ```
 
 构建不下载 SDK。只有测试用到 uv、Python 与官方 MCP Python SDK。开发版输出位于忽略的 bin 目录，不提交模型、可执行文件、导出音频和本机配置。
+
+## 许可证
+
+Sora Music 源码采用 Apache-2.0，与上游运行时源码采用的许可证一致。[Sora Music LICENSE](LICENSE) · [上游源码 LICENSE](https://github.com/ACE-Music/ACE-Music-V1-Flash/blob/v0.3.2/LICENSE)
+
+ACE Music V1 Flash 权重及其转换版本适用作者 TimeDomain, Inc. 的社区协议。请从作者提供的渠道获取权重，并查阅协议中的署名要求、商业使用条件和可接受使用政策。[模型社区协议](https://huggingface.co/ACE-Music/ACE-Music-V1-Flash/blob/main/LICENSE)

@@ -142,3 +142,7 @@ namespace Sora
 - 不支持翻页、工具列表变更通知、资源/提示词、采样、日志等级设置。
 - 不持久化任何状态；任务、服务与导出目录状态全部在核心/后端。
 - 批量请求支持仅为兼容旧版客户端；新版协议推荐一行一条消息。
+
+## 本机模型来源
+
+此 MCP 服务通过本地 [ACE Music](https://acemusic.ai) 运行时访问 ACE Music V1 Flash。模型下载、社区协议及兼容版本见[安装与模型排障](install.md)。可用 `SoraMusic.Mcp.exe --help` 或 `SoraMusic.Mcp.exe --version` 查看命令行信息。

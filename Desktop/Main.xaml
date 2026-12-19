@@ -254,7 +254,12 @@
    </Grid>
   </Grid></Border>
  </Grid></Grid></DockPanel>
- <Grid Grid.Row="2" Margin="25,0"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="200"/></Grid.ColumnDefinitions><TextBlock Name="Message" Style="{StaticResource Label}" Text="正在连接…" TextTrimming="CharacterEllipsis"/><ProgressBar Name="Progress" Grid.Column="1" Height="5" Background="#303449" BorderThickness="0" Foreground="{StaticResource Mint}"/></Grid>
+ <Grid Grid.Row="2" Margin="25,0">
+  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="200"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+  <TextBlock Name="Message" Style="{StaticResource Label}" Text="正在连接…" TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/>
+  <ProgressBar Name="Progress" Grid.Column="1" Height="5" Background="#303449" BorderThickness="0" Foreground="{StaticResource Mint}"/>
+  <TextBlock Grid.Column="2" Style="{StaticResource Label}" Margin="16,0,0,0"><Hyperlink Name="AceCredit" Foreground="#C2B7FF" ToolTip="ACE Music · acemusic.ai" NavigateUri="https://acemusic.ai/">ACE Music</Hyperlink></TextBlock>
+ </Grid>
  <Border Name="Player" Grid.Row="3" Margin="16,0,16,14"/>
  </Grid>
  <Border Name="ConfirmLayer" CornerRadius="24" Visibility="Collapsed" Background="#96060914" KeyboardNavigation.TabNavigation="Cycle">
