@@ -99,9 +99,7 @@ namespace Sora
         /// </summary>
         public AudioStrip()
         {
-            Height = 86;
-            MinHeight = 86;
-            MaxHeight = 86;
+            MinHeight = 72;
             Focusable = false;
             UseLayoutRounding = true;
             SnapsToDevicePixels = true;
@@ -191,7 +189,7 @@ namespace Sora
             _playButton.Width = 52;
             _playButton.Height = 52;
             _playButton.Template = _flatButtonTemplate;
-            _playButton.Focusable = false;
+            System.Windows.Automation.AutomationProperties.SetName(_playButton, "播放或暂停");
             _playButton.Cursor = Cursors.Hand;
             _playButton.HorizontalAlignment = HorizontalAlignment.Center;
             _playButton.VerticalAlignment = VerticalAlignment.Center;
@@ -340,7 +338,7 @@ namespace Sora
             _speakerButton.Width = 30;
             _speakerButton.Height = 30;
             _speakerButton.Template = _flatButtonTemplate;
-            _speakerButton.Focusable = false;
+            System.Windows.Automation.AutomationProperties.SetName(_speakerButton, "静音或取消静音");
             _speakerButton.Cursor = Cursors.Hand;
             _speakerButton.Content = _speakerBg;
             _speakerButton.Click += OnSpeakerClick;
@@ -1189,7 +1187,10 @@ namespace Sora
             const string xaml =
                 "<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' " +
                 "xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' TargetType='{x:Type Button}'>" +
-                "<ContentPresenter HorizontalAlignment='Stretch' VerticalAlignment='Stretch'/>" +
+                "<Grid><ContentPresenter HorizontalAlignment='Stretch' VerticalAlignment='Stretch'/>" +
+                "<Border x:Name='Focus' CornerRadius='24' BorderThickness='1'/></Grid>" +
+                "<ControlTemplate.Triggers><Trigger Property='IsKeyboardFocused' Value='True'>" +
+                "<Setter TargetName='Focus' Property='BorderBrush' Value='#B8AEFF'/></Trigger></ControlTemplate.Triggers>" +
                 "</ControlTemplate>";
             return (ControlTemplate)System.Windows.Markup.XamlReader.Parse(xaml);
         }

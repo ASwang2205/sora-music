@@ -1,42 +1,196 @@
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="空の音   /   Sora Music Studio" Width="1240" Height="826" MinWidth="990" MinHeight="675" WindowStartupLocation="CenterScreen" Background="#11131D" Foreground="#F4F5FF" FontFamily="Microsoft YaHei UI" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="空の音   /   Sora Music Studio" Width="1280" Height="850" MinWidth="1050" MinHeight="675" WindowStartupLocation="CenterScreen" WindowStyle="None" AllowsTransparency="True" Background="Transparent" Foreground="#F4F5FF" FontFamily="Microsoft YaHei UI" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="Grayscale">
 <Window.Resources>
  <SolidColorBrush x:Key="Muted" Color="#A3ACC3"/><SolidColorBrush x:Key="Mint" Color="#70E0C0"/>
- <Style TargetType="Button"><Setter Property="Background" Value="#292D40"/><Setter Property="Foreground" Value="#E8EAF7"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Padding" Value="14,8"/><Setter Property="FontSize" Value="13"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border x:Name="body" Background="{TemplateBinding Background}" CornerRadius="7" Padding="{TemplateBinding Padding}"><ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="body" Property="Opacity" Value="0.78"/></Trigger><Trigger Property="IsPressed" Value="True"><Setter TargetName="body" Property="Opacity" Value="0.55"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="body" Property="Opacity" Value="0.42"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
- <Style TargetType="TextBox"><Setter Property="Background" Value="#10131E"/><Setter Property="BorderBrush" Value="#30364A"/><Setter Property="Foreground" Value="#F0F2FD"/><Setter Property="CaretBrush" Value="#70E0C0"/><Setter Property="SelectionBrush" Value="#7975DC"/><Setter Property="Padding" Value="11,8"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TextBox"><Border x:Name="b" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="8" Background="{TemplateBinding Background}"><ScrollViewer x:Name="PART_ContentHost"/></Border><ControlTemplate.Triggers><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#9791FF"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+ <LinearGradientBrush x:Key="Accent" StartPoint="0,0" EndPoint="1,0.6">
+  <GradientStop Color="#B8A6FF" Offset="0"/><GradientStop Color="#98B9FF" Offset="1"/>
+ </LinearGradientBrush>
+ <Style TargetType="ToolTip">
+  <Setter Property="Background" Value="#30344B"/><Setter Property="Foreground" Value="#F1F2FF"/>
+  <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ToolTip">
+   <Border Background="{TemplateBinding Background}" CornerRadius="8" Padding="11,7" BorderThickness="1" BorderBrush="#515875">
+    <ContentPresenter/>
+   </Border>
+  </ControlTemplate></Setter.Value></Setter>
+ </Style>
+ <Style TargetType="Button">
+  <Setter Property="Background" Value="#2B3044"/><Setter Property="Foreground" Value="#E2E6FB"/>
+  <Setter Property="Cursor" Value="Hand"/><Setter Property="Padding" Value="14,8"/>
+  <Setter Property="FontSize" Value="13"/><Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+  <Setter Property="HorizontalContentAlignment" Value="Center"/>
+  <Setter Property="Template"><Setter.Value>
+   <ControlTemplate TargetType="Button">
+    <Grid Name="Body" Background="Transparent">
+     <Border Background="{TemplateBinding Background}" CornerRadius="10"/>
+     <Border Name="Sheen" Background="#18FFFFFF" CornerRadius="10" Opacity="0"/>
+     <Border Name="Outline" BorderThickness="1" CornerRadius="10" Padding="{TemplateBinding Padding}">
+      <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+     </Border>
+    </Grid>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Sheen" Property="Opacity" Value="1"/></Trigger>
+     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Outline" Property="BorderBrush" Value="#A59EFF"/></Trigger>
+     <Trigger Property="IsPressed" Value="True">
+      <Setter TargetName="Sheen" Property="Background" Value="#30000000"/><Setter TargetName="Sheen" Property="Opacity" Value="1"/>
+     </Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Body" Property="Opacity" Value="0.45"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate>
+  </Setter.Value></Setter>
+ </Style>
+ <Style x:Key="NavButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+  <Setter Property="HorizontalContentAlignment" Value="Left"/>
+  <Setter Property="Height" Value="44"/><Setter Property="Margin" Value="0,3"/><Setter Property="Padding" Value="12,0"/>
+  <Setter Property="FontSize" Value="14"/><Setter Property="Background" Value="Transparent"/>
+  <Setter Property="Foreground" Value="#B7BED6"/>
+ </Style>
+ <Style x:Key="CaptionButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+  <Setter Property="Width" Value="36"/><Setter Property="Height" Value="34"/><Setter Property="Padding" Value="0"/>
+  <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="#D6DBF0"/>
+ </Style>
+ <Style x:Key="LineIcon" TargetType="Path">
+  <Setter Property="Stroke" Value="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}"/>
+  <Setter Property="StrokeThickness" Value="1.55"/><Setter Property="StrokeLineJoin" Value="Round"/>
+  <Setter Property="StrokeStartLineCap" Value="Round"/><Setter Property="StrokeEndLineCap" Value="Round"/>
+  <Setter Property="Width" Value="20"/><Setter Property="Height" Value="20"/>
+ </Style>
+ <Style TargetType="TextBox"><Setter Property="Background" Value="#10131E"/><Setter Property="BorderBrush" Value="#30364A"/><Setter Property="Foreground" Value="#F0F2FD"/><Setter Property="CaretBrush" Value="#70E0C0"/><Setter Property="SelectionBrush" Value="#7975DC"/><Setter Property="Padding" Value="11,8"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TextBox"><Border x:Name="b" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="11" Background="{TemplateBinding Background}"><ScrollViewer x:Name="PART_ContentHost"/></Border><ControlTemplate.Triggers><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#9791FF"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
   <Style TargetType="CheckBox">
    <Setter Property="Foreground" Value="#E3E6F4"/><Setter Property="Cursor" Value="Hand"/>
    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
     <StackPanel Orientation="Horizontal" Background="Transparent"><Border Name="Switch" Width="30" Height="17" CornerRadius="10" Background="#4B526A" Margin="0,0,8,0"><Ellipse Name="Dot" Width="11" Height="11" Margin="3,0" Fill="#EDF0FF" HorizontalAlignment="Left"/></Border><ContentPresenter VerticalAlignment="Center"/></StackPanel>
-    <ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter TargetName="Switch" Property="Background" Value="#75DCC1"/><Setter TargetName="Dot" Property="Fill" Value="#162332"/><Setter TargetName="Dot" Property="HorizontalAlignment" Value="Right"/></Trigger></ControlTemplate.Triggers>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="Foreground" Value="#BCB2FF"/></Trigger>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Switch" Property="Background" Value="#6F7496"/></Trigger>
+     <Trigger Property="IsChecked" Value="True"><Setter TargetName="Switch" Property="Background" Value="#75DCC1"/><Setter TargetName="Dot" Property="Fill" Value="#162332"/><Setter TargetName="Dot" Property="HorizontalAlignment" Value="Right"/></Trigger></ControlTemplate.Triggers>
    </ControlTemplate></Setter.Value></Setter>
   </Style>
   <Style TargetType="ScrollBar"><Setter Property="Width" Value="10"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar">
    <Track Name="PART_Track" IsDirectionReversed="True" Orientation="Vertical">
     <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0"/></Track.DecreaseRepeatButton>
-    <Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="#515973" Margin="2,0" CornerRadius="3"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+    <Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="#515973" Margin="5,1" CornerRadius="3"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
     <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0"/></Track.IncreaseRepeatButton>
    </Track>
   </ControlTemplate></Setter.Value></Setter></Style>
- <Style x:Key="Panel" TargetType="Border"><Setter Property="Background" Value="#1A1D2B"/><Setter Property="BorderBrush" Value="#272C3E"/><Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="13"/><Setter Property="Padding" Value="20"/></Style>
+ <Style x:Key="Panel" TargetType="Border"><Setter Property="Background" Value="#1C2031"/><Setter Property="BorderBrush" Value="#2E344B"/><Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="18"/><Setter Property="Padding" Value="20"/></Style>
  <Style x:Key="Label" TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource Muted}"/><Setter Property="FontSize" Value="12"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
  <Style x:Key="Heading" TargetType="TextBlock"><Setter Property="FontSize" Value="17"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
  <Style TargetType="ListBoxItem"><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Foreground" Value="#ECEEFA"/><Setter Property="Padding" Value="10,9"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><Border x:Name="row" CornerRadius="8" Padding="{TemplateBinding Padding}" Background="Transparent"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="row" Property="Background" Value="#262B3C"/></Trigger><Trigger Property="IsSelected" Value="True"><Setter TargetName="row" Property="Background" Value="#343450"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+ <ControlTemplate x:Key="ExportPopup" TargetType="ContextMenu">
+  <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="14" Padding="5">
+   <ItemsPresenter/>
+  </Border>
+ </ControlTemplate>
  <ControlTemplate x:Key="FormatItem" TargetType="MenuItem">
-  <Border Name="MenuRow" Padding="14,9" Background="Transparent" CornerRadius="5"><ContentPresenter ContentSource="Header"/></Border>
+  <Border Name="MenuRow" Padding="15,10" Background="Transparent" CornerRadius="9"><ContentPresenter ContentSource="Header"/></Border>
   <ControlTemplate.Triggers><Trigger Property="IsHighlighted" Value="True"><Setter TargetName="MenuRow" Property="Background" Value="#414867"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="MenuRow" Property="Opacity" Value="0.45"/></Trigger></ControlTemplate.Triggers>
  </ControlTemplate>
 </Window.Resources>
-<Grid Background="#11131D"><Grid.RowDefinitions><RowDefinition Height="76"/><RowDefinition/><RowDefinition Height="38"/><RowDefinition Height="88"/></Grid.RowDefinitions>
- <DockPanel Margin="22,0">
-  <Image Name="BrandIcon" Width="42" Height="42" RenderOptions.BitmapScalingMode="HighQuality"/>
-  <StackPanel VerticalAlignment="Center" Margin="12,0,24,0"><TextBlock Text="空の音" FontSize="19" FontWeight="Bold"/><TextBlock Text="SORA  MUSIC" FontFamily="Segoe UI Semibold" FontSize="10" Foreground="#B5B4CC"/></StackPanel>
-  <Button DockPanel.Dock="Right" Name="Mcp" Content="MCP 接入" VerticalAlignment="Center" Padding="14,9" Background="#373453" Foreground="#DCD7FF"/>
-  <Button DockPanel.Dock="Right" Name="Folder" Content="导出目录" VerticalAlignment="Center" Padding="14,9" Margin="0,0,8,0"/>
-  <Border Name="ResourcesHost" Margin="0,0,10,0" Height="40"/>
- </DockPanel>
- <Grid Grid.Row="1" Margin="22,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="330"/></Grid.ColumnDefinitions>
-  <Border Style="{StaticResource Panel}" Padding="20,16"><Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Name="PromptHeight" Height="0.8*"/><RowDefinition Height="Auto"/><RowDefinition Name="LyricsHeight" Height="1.5*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-  <DockPanel LastChildFill="False"><TextBlock Text="创作台" FontSize="22" FontWeight="Bold"/><TextBlock Text="ACE Music V1 Flash" Style="{StaticResource Label}" Margin="14,4,0,0"/><Button Name="Reset" DockPanel.Dock="Right" Content="＋  新建草稿" Padding="12,6"/><TextBlock DockPanel.Dock="Right" Name="Status" Text="正在连接…" FontSize="12" Foreground="{StaticResource Mint}" VerticalAlignment="Center" Margin="0,0,16,0"/></DockPanel>
+<Grid Name="Frame">
+ <Canvas IsHitTestVisible="False">
+ <Path Name="Silhouette" Stroke="#555C78" StrokeThickness="1" Stretch="None" UseLayoutRounding="False" IsHitTestVisible="False">
+ <Path.Fill>
+  <LinearGradientBrush StartPoint="0,0" EndPoint="0.8,1">
+   <GradientStop Color="#252445" Offset="0"/><GradientStop Color="#151726" Offset="0.4"/><GradientStop Color="#0E111C" Offset="1"/>
+  </LinearGradientBrush>
+ </Path.Fill>
+ </Path>
+ </Canvas>
+ <Grid Margin="1">
+ <Grid Name="Workspace">
+  <Grid.RowDefinitions><RowDefinition Height="76"/><RowDefinition/><RowDefinition Height="36"/><RowDefinition Height="92"/></Grid.RowDefinitions>
+  <DockPanel Name="TitleBar" Background="Transparent" Margin="22,0,14,0">
+   <Image Name="BrandIcon" Width="42" Height="42" RenderOptions.BitmapScalingMode="HighQuality"/>
+   <StackPanel VerticalAlignment="Center" Margin="12,0,38,0">
+    <TextBlock Text="空の音" FontSize="19" FontWeight="Bold"/>
+    <TextBlock Text="SORA  MUSIC" FontFamily="Segoe UI Semibold" FontSize="10" Foreground="#B5B4CC"/>
+   </StackPanel>
+   <StackPanel Name="SystemButtons" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+    <Button Name="Minimize" Style="{StaticResource CaptionButton}" ToolTip="最小化" AutomationProperties.Name="最小化">
+     <Path Style="{StaticResource LineIcon}" Data="M4.5,10.5 H15.5"/>
+    </Button>
+    <Button Name="Maximize" Style="{StaticResource CaptionButton}" ToolTip="最大化" AutomationProperties.Name="最大化">
+     <Path Name="MaxIcon" Style="{StaticResource LineIcon}" Data="M5,5 H15 V15 H5 Z"/>
+    </Button>
+    <Button Name="CloseWindow" Style="{StaticResource CaptionButton}" ToolTip="关闭" AutomationProperties.Name="关闭">
+     <Path Style="{StaticResource LineIcon}" Data="M5,5 L15,15 M15,5 L5,15"/>
+    </Button>
+   </StackPanel>
+   <Border Name="ResourcesHost" Margin="0,0,28,0" Height="40"/>
+  </DockPanel>
+ <DockPanel Grid.Row="1" Margin="16,0">
+ <Grid Margin="0,0,14,0">
+  <Border Background="#681F2439" BorderBrush="#283D4565" BorderThickness="1" CornerRadius="19"/>
+  <Grid Margin="8,10" ClipToBounds="True">
+   <Canvas Name="SoundLines" Height="130" VerticalAlignment="Bottom" Margin="0,0,0,10" IsHitTestVisible="False"/>
+   <Border Name="Marker" Height="44" CornerRadius="12" VerticalAlignment="Top" IsHitTestVisible="False" BorderThickness="1" BorderBrush="#365B52AC">
+    <Border.Background><LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+     <GradientStop Offset="0" Color="#534B85"/><GradientStop Offset="1" Color="#37375D"/>
+    </LinearGradientBrush></Border.Background>
+    <Border Width="3" Height="18" HorizontalAlignment="Left" CornerRadius="1.5" Background="#C2BAFF"/>
+   </Border>
+   <StackPanel Name="Nav" Width="134" ClipToBounds="True" VerticalAlignment="Top">
+   <Button Name="Fold" Style="{StaticResource NavButton}" Height="36">
+    <StackPanel Orientation="Horizontal">
+     <Path Style="{StaticResource LineIcon}" Data="M2.5,3 H17.5 V17 H2.5 Z M8,3 V17"/>
+     <TextBlock Name="FoldText" Margin="11,0,0,0" Text="收起导航" FontSize="13"/>
+    </StackPanel>
+   </Button>
+   <Border Height="1" Background="#30354A" Margin="9,9"/>
+   <Button Name="Compose" Style="{StaticResource NavButton}" ToolTip="创作台  ·  Alt+1" AutomationProperties.Name="创作台">
+    <StackPanel Orientation="Horizontal">
+     <Path Style="{StaticResource LineIcon}" Data="M2,9 V12 M6,5 V15 M10,2 V18 M14,6 V14 M18,8 V12"/>
+     <TextBlock Margin="11,0,0,0" Text="创作台"/>
+    </StackPanel>
+   </Button>
+   <Button Name="Manage" Style="{StaticResource NavButton}" ToolTip="模型与资源  ·  Alt+2" AutomationProperties.Name="模型与资源">
+    <StackPanel Orientation="Horizontal">
+     <Path Style="{StaticResource LineIcon}" Data="M4,4 H16 V16 H4 Z M8,8 H12 V12 H8 Z M8,2 V4 M12,2 V4 M8,16 V18 M12,16 V18 M2,8 H4 M2,12 H4 M16,8 H18 M16,12 H18"/>
+     <TextBlock Margin="11,0,0,0" Text="模型与资源"/>
+    </StackPanel>
+   </Button>
+   <Button Name="Mcp" Style="{StaticResource NavButton}" ToolTip="MCP 接入  ·  Alt+3" AutomationProperties.Name="MCP 接入">
+    <StackPanel Orientation="Horizontal">
+     <Path Style="{StaticResource LineIcon}" Data="M6,5 L1.5,10 6,15 M14,5 L18.5,10 14,15 M12,2 L8,18"/>
+     <TextBlock Margin="11,0,0,0" Text="MCP 接入"/>
+    </StackPanel>
+   </Button>
+   </StackPanel>
+  </Grid>
+ </Grid>
+ <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="342"/></Grid.ColumnDefinitions>
+  <Border Name="McpPage" Style="{StaticResource Panel}" Padding="22,18" Visibility="Collapsed">
+   <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
+    <StackPanel>
+     <DockPanel>
+      <Button Name="CopyConfig" DockPanel.Dock="Right" Content="复制配置" Background="{StaticResource Accent}" Foreground="#1A1933" FontWeight="SemiBold"/>
+      <TextBlock Text="MCP 接入" FontSize="22" FontWeight="Bold"/>
+     </DockPanel>
+     <TextBlock Margin="0,10,0,14" Foreground="#C3CBE2" TextWrapping="Wrap" Text="将 sora-music 合并到客户端的 mcpServers，保存后重新连接。"/>
+     <Border Background="#111421" CornerRadius="13" BorderBrush="#343950" BorderThickness="1" Padding="16,12">
+      <StackPanel>
+       <DockPanel>
+        <TextBlock Text="本机  ·  stdio" DockPanel.Dock="Right" Style="{StaticResource Label}"/>
+        <TextBlock Text="mcp-config.json" Foreground="#C2B7FF" FontFamily="Consolas" FontSize="14"/>
+       </DockPanel>
+       <Border Background="#2E3348" Height="1" Margin="0,10"/>
+       <TextBox Name="Config" FontFamily="Consolas" IsReadOnly="True" TextWrapping="Wrap" Foreground="#90E4D4" Padding="0" Background="Transparent" BorderBrush="Transparent" TextBlock.LineHeight="18" AutomationProperties.Name="MCP 配置"/>
+      </StackPanel>
+     </Border>
+     <TextBlock Text="连接检查" Style="{StaticResource Heading}" Margin="0,14,0,8"/>
+     <TextBlock TextWrapping="Wrap" LineHeight="23" Foreground="#CCD2E8">用 <Run Foreground="#BBB1FF" FontFamily="Consolas">sora_status</Run> 查看状态，离线时用 <Run Foreground="#BBB1FF" FontFamily="Consolas">sora_start</Run> 加载模型。</TextBlock>
+     <TextBlock Margin="0,12,0,0" TextWrapping="Wrap" Foreground="#AAB5CF" FontSize="13" Text="仅向可信客户端开放作品读取、生成和取消权限。"/>
+    </StackPanel>
+   </ScrollViewer>
+  </Border>
+  <Border Name="Manager" Visibility="Collapsed" Style="{StaticResource Panel}" Padding="24,20"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel>
+   <TextBlock Text="模型与资源" FontSize="22" FontWeight="Bold"/><TextBlock Name="Info" Margin="0,10,0,24" TextWrapping="Wrap" Foreground="{StaticResource Mint}"/>
+   <TextBlock Text="ACE Music V1 Flash" Style="{StaticResource Heading}"/><TextBlock Text="启动工作台时只检查状态。加载模型后即可返回创作台生成音乐。" TextWrapping="Wrap" Foreground="#B3BBD1" Margin="0,8,0,14"/>
+   <WrapPanel><Button Name="LoadModel" Content="加载模型" Background="{StaticResource Accent}" Foreground="#1E1B36" Margin="0,0,10,0"/><Button Name="Release" Content="释放模型与显存"/></WrapPanel>
+   <TextBlock Text="释放会关闭本程序管理的空闲 ACE 服务，归还模型占用的内存和显存。其他客户端将断开。" TextWrapping="Wrap" Foreground="#B3BBD1" Margin="0,12,0,22"/>
+   <Border Height="1" Background="#31364B"/><TextBlock Text="工作台内存" Style="{StaticResource Heading}" Margin="0,22,0,8"/><TextBlock Text="回收闲置对象并缩减工作台的驻留内存。保留草稿、作品和已加载的模型。" TextWrapping="Wrap" Foreground="#B3BBD1" Margin="0,0,0,14"/><Button Name="Trim" Content="清理内存" HorizontalAlignment="Left"/>
+  </StackPanel></ScrollViewer></Border>
+  <Border Name="Editor" Style="{StaticResource Panel}" Padding="20,16"><Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Name="PromptHeight" Height="0.8*" MinHeight="70"/><RowDefinition Height="Auto"/><RowDefinition Name="LyricsHeight" Height="1.5*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <DockPanel LastChildFill="False"><TextBlock Text="创作台" FontSize="22" FontWeight="Bold"/><TextBlock Name="ModelTitle" Text="ACE Music V1 Flash" Style="{StaticResource Label}" Margin="14,4,0,0"/><Button Name="Reset" DockPanel.Dock="Right" Content="＋  新建草稿" Padding="12,6"/><TextBlock DockPanel.Dock="Right" Name="Status" Text="正在连接…" FontSize="12" Foreground="{StaticResource Mint}" VerticalAlignment="Center" Margin="0,0,16,0"/></DockPanel>
   <DockPanel Grid.Row="1" LastChildFill="False" Margin="0,16,0,9"><TextBlock Text="曲风描述" Style="{StaticResource Heading}"/><Button DockPanel.Dock="Right" Name="Piano" Content="钢琴独奏" Padding="11,6"/><Button DockPanel.Dock="Right" Name="Rock" Content="日系抒情摇滚" Padding="11,6" Margin="0,0,8,0"/><Button DockPanel.Dock="Right" Name="Vocal" Content="术力口" Padding="11,6" Margin="0,0,8,0"/></DockPanel>
   <TextBox Name="Caption" Grid.Row="2" TextWrapping="Wrap" AcceptsReturn="True" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" TextBlock.LineHeight="24"/>
   <DockPanel Grid.Row="3" LastChildFill="False" Margin="0,12,0,8">
@@ -55,22 +209,66 @@
    <StackPanel Grid.Column="1" Margin="0,0,20,0"><TextBlock Style="{StaticResource Label}" Text="随机种子  ·  留空随机" Margin="0,0,0,6"/><TextBox Name="Seed" MaxLength="10"/></StackPanel>
    <CheckBox Grid.Column="2" Name="Score" Content="生成 ABC 乐谱" VerticalAlignment="Bottom" Margin="0,0,4,10"/>
   </Grid>
-  <Grid Grid.Row="6"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><Button Name="Generate" Content="开始生成    ·    Ctrl + Enter" IsEnabled="False" Background="#ADA5FF" Foreground="#1E1B36" FontSize="15" FontWeight="Bold" Height="44"/><Button Grid.Column="1" Name="Cancel" Content="取消任务" IsEnabled="False" Margin="10,0,0,0" Padding="18,8" Background="#583442" Foreground="#FFD7DA"/></Grid>
+  <Grid Grid.Row="6"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+   <Button Name="QuickLoad" AutomationProperties.Name="加载模型" Visibility="Collapsed" Background="{StaticResource Accent}" Foreground="#1E1B36" FontSize="15" FontWeight="Bold" Height="44" ToolTip="加载 ACE Music V1 Flash，不会提交生成任务">
+    <StackPanel Orientation="Horizontal">
+     <Path Style="{StaticResource LineIcon}" Data="M10,2 V10 M5,5 A7.5,7.5 0 1 0 15,5"/>
+     <TextBlock Text="加载模型" Margin="10,0,0,0"/>
+    </StackPanel>
+   </Button>
+   <Button Name="Generate" Content="开始生成    ·    Ctrl + Enter" IsEnabled="False" Background="{StaticResource Accent}" Foreground="#1E1B36" FontSize="15" FontWeight="Bold" Height="44"/><Button Grid.Column="1" Name="Cancel" Content="取消任务" IsEnabled="False" Margin="10,0,0,0" Padding="18,8" Background="#583442" Foreground="#FFD7DA"/></Grid>
  </Grid></Border>
  <Grid Grid.Column="2"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="14"/><RowDefinition/></Grid.RowDefinitions>
-  <Border Style="{StaticResource Panel}" Padding="17,15"><StackPanel>
+  <Border Style="{StaticResource Panel}" Padding="18,14"><StackPanel>
    <DockPanel><Button Name="Power" DockPanel.Dock="Right" Padding="11,5" Content="连接中" IsEnabled="False"/><TextBlock Text="模型监控" Style="{StaticResource Heading}"/></DockPanel>
-   <UniformGrid Columns="3" Margin="0,13,0,12"><StackPanel><TextBlock Name="Loaded" Text="—" Foreground="{StaticResource Mint}" FontFamily="Segoe UI Semibold" FontSize="25"/><TextBlock Text="模型已加载" Style="{StaticResource Label}"/></StackPanel><StackPanel><TextBlock Name="Active" Text="—" FontFamily="Segoe UI Semibold" FontSize="25"/><TextBlock Text="生成中" Style="{StaticResource Label}"/></StackPanel><StackPanel><TextBlock Name="Waiting" Text="—" FontFamily="Segoe UI Semibold" FontSize="25"/><TextBlock Text="排队中" Style="{StaticResource Label}"/></StackPanel></UniformGrid>
+   <UniformGrid Columns="3" Margin="0,10,0,10"><StackPanel><TextBlock Name="Loaded" Text="—" Foreground="{StaticResource Mint}" FontFamily="Segoe UI Semibold" FontSize="25"/><TextBlock Text="模型已加载" Style="{StaticResource Label}"/></StackPanel><StackPanel><TextBlock Name="Active" Text="—" FontFamily="Segoe UI Semibold" FontSize="25"/><TextBlock Text="生成中" Style="{StaticResource Label}"/></StackPanel><StackPanel><TextBlock Name="Waiting" Text="—" FontFamily="Segoe UI Semibold" FontSize="25"/><TextBlock Text="排队中" Style="{StaticResource Label}"/></StackPanel></UniformGrid>
    <Border Height="1" Background="#31364B" Margin="0,0,0,7"/><StackPanel Name="Components" MinHeight="78"/>
    <TextBlock Name="Device" Style="{StaticResource Label}" Margin="0,6,0,0" Text="读取本机模型状态…"/>
   </StackPanel></Border>
   <Border Grid.Row="2" Style="{StaticResource Panel}" Padding="13,14"><Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
    <DockPanel Margin="4,0,4,8"><Button DockPanel.Dock="Right" Name="Refresh" Content="刷新" Padding="10,5"/><TextBlock Name="LibraryTitle" Text="作品库" Style="{StaticResource Heading}"/></DockPanel>
    <ListBox Name="Works" Grid.Row="1" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="False"/>
-   <TextBlock Name="Empty" Grid.Row="1" Style="{StaticResource Label}" HorizontalAlignment="Center" Visibility="Collapsed" Text="暂无作品"/>
-   <UniformGrid Grid.Row="2" Rows="1" Margin="0,10,0,0"><Button Name="Listen" Content="▶  试听" Background="#24433E" Foreground="#92F1D8" Margin="2,0" Padding="5,9"/><Button Name="Reuse" Content="复用参数" Margin="4,0" Padding="5,9"/><Button Name="ExportMenu" Content="导出  ▾" Margin="2,0" Padding="5,9"/></UniformGrid>
+   <StackPanel Name="EmptyLibrary" Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False">
+    <Grid Name="Record" Width="116" Height="70" Margin="0,0,0,10">
+     <Ellipse Width="68" Height="68" Stroke="#574F83" StrokeThickness="1">
+      <Ellipse.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+       <GradientStop Color="#262643" Offset="0"/><GradientStop Color="#434067" Offset="0.46"/><GradientStop Color="#23263D" Offset="0.85"/>
+      </LinearGradientBrush></Ellipse.Fill>
+     </Ellipse>
+     <Ellipse Width="56" Height="56" Stroke="#7066A5" Opacity="0.5"/>
+     <Ellipse Width="46" Height="46" Stroke="#6F67AF" Opacity="0.55"/>
+     <Ellipse Width="25" Height="25" Fill="{StaticResource Accent}"/>
+     <Ellipse Width="7" Height="7" Fill="#292947"/>
+     <Path Stroke="#8B85CC" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M2,34 V36 M9,31 V39 M16,26 V44 M100,30 V40 M107,25 V45 M114,33 V37"/>
+    </Grid>
+    <TextBlock Name="Empty" Style="{StaticResource Label}" HorizontalAlignment="Center" Text="正在读取作品库…"/>
+   </StackPanel>
+   <Grid Grid.Row="2" Margin="0,10,0,0">
+    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition Width="40"/></Grid.ColumnDefinitions>
+    <Button Name="Listen" Content="▶  试听" Background="#24433E" Foreground="#92F1D8" Margin="0,0,3,0" Padding="2,9"/>
+    <Button Name="Reuse" Grid.Column="1" Content="复用参数" Margin="3,0" Padding="2,9"/>
+    <Button Name="ExportMenu" Grid.Column="2" Content="导出  ▴" Margin="3,0" Padding="2,9" ToolTip="选择导出格式"/>
+    <Button Name="Folder" Grid.Column="3" Margin="3,0,0,0" Padding="0" ToolTip="打开导出目录" AutomationProperties.Name="打开导出目录">
+     <Path Style="{StaticResource LineIcon}" Data="M2,5 Q2,4 3,4 H8 L10,6 H17 Q18,6 18,7 V15 Q18,16 17,16 H3 Q2,16 2,15 Z M2,8 H18"/>
+    </Button>
+   </Grid>
   </Grid></Border>
- </Grid></Grid>
+ </Grid></Grid></DockPanel>
  <Grid Grid.Row="2" Margin="25,0"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="200"/></Grid.ColumnDefinitions><TextBlock Name="Message" Style="{StaticResource Label}" Text="正在连接…" TextTrimming="CharacterEllipsis"/><ProgressBar Name="Progress" Grid.Column="1" Height="5" Background="#303449" BorderThickness="0" Foreground="{StaticResource Mint}"/></Grid>
- <Border Name="Player" Grid.Row="3" Background="#191D29"/>
-</Grid></Window>
+ <Border Name="Player" Grid.Row="3" Margin="16,0,16,14"/>
+ </Grid>
+ <Border Name="ConfirmLayer" CornerRadius="24" Visibility="Collapsed" Background="#96060914" KeyboardNavigation.TabNavigation="Cycle">
+  <Border Style="{StaticResource Panel}" Width="384" Padding="24" VerticalAlignment="Center" BorderBrush="#484963">
+   <StackPanel>
+    <TextBlock Name="Question" Style="{StaticResource Heading}"/>
+    <TextBlock Name="Detail" TextWrapping="Wrap" Foreground="#C0C8E1" Margin="0,12,0,22" LineHeight="23"/>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+     <Button Name="Dismiss" Content="取消" MinWidth="80"/>
+     <Button Name="Accept" Margin="10,0,0,0" Background="#663747" Foreground="#FFDFE3"/>
+    </StackPanel>
+   </StackPanel>
+  </Border>
+ </Border>
+ </Grid>
+</Grid>
+</Window>
